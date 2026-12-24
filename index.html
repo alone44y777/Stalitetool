@@ -1,0 +1,1774 @@
+```html
+<!DOCTYPE html>
+<html lang="en" data-theme="crimson" data-mode="night">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DARK EMPIRE Live Satellite Tracker | Orbital Recon</title>
+
+  <!-- Favicon & Social Icons -->
+  <link rel="icon" type="image/jpeg" href="https://dark-empire-free-hosting.ct.ws/uploads/empire.jpg?v=2" />
+  <link rel="shortcut icon" type="image/jpeg" href="https://dark-empire-free-hosting.ct.ws/uploads/empire.jpg?v=2" />
+  <link rel="apple-touch-icon" href="https://dark-empire-free-hosting.ct.ws/uploads/empire.jpg?v=2" />
+  <meta property="og:title" content="DARK EMPIRE Live Satellite Tracker Tool" />
+  <meta property="og:description" content="Real-time SGP4 orbital telemetry, radar lock, and satellite tracking by Dark Empire Tech." />
+  <meta property="og:image" content="https://dark-empire-free-hosting.ct.ws/uploads/empire.jpg" />
+
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700;800&family=Orbitron:wght@600;800;900&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet" />
+  <!-- Leaflet CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+
+  <style>
+    :root {
+      --primary: #ff2a54;
+      --primary-glow: rgba(255, 42, 84, 0.48);
+      --secondary: #ffd166;
+      --accent-badge-bg: #ff2a54;
+      --accent-badge-text: #0d0003;
+
+      --bg-main: #040407;
+      --bg-card: rgba(13, 10, 18, 0.88);
+      --bg-card-inner: rgba(6, 5, 11, 0.92);
+      --text-main: #f3f0f5;
+      --text-muted: #a699ad;
+      --keyword-dark: #060308;
+      --border-color: rgba(255, 42, 84, 0.45);
+      --glass-blur: blur(18px);
+      --card-shadow: 0 14px 40px rgba(0, 0, 0, 0.82), 0 0 24px rgba(255, 42, 84, 0.16);
+      --grid-color: rgba(255, 42, 84, 0.16);
+    }
+
+    [data-theme="cyber"] {
+      --primary: #00ff88;
+      --primary-glow: rgba(0, 255, 136, 0.48);
+      --secondary: #00d4ff;
+      --accent-badge-bg: #00ff88;
+      --accent-badge-text: #040806;
+      --border-color: rgba(0, 255, 136, 0.45);
+      --card-shadow: 0 14px 40px rgba(0, 0, 0, 0.82), 0 0 24px rgba(0, 255, 136, 0.16);
+      --grid-color: rgba(0, 255, 136, 0.16);
+    }
+    [data-theme="nebula"] {
+      --primary: #c850ff;
+      --primary-glow: rgba(200, 80, 255, 0.48);
+      --secondary: #00f0ff;
+      --accent-badge-bg: #d575ff;
+      --accent-badge-text: #09020f;
+      --border-color: rgba(200, 80, 255, 0.45);
+      --card-shadow: 0 14px 40px rgba(0, 0, 0, 0.82), 0 0 24px rgba(200, 80, 255, 0.16);
+      --grid-color: rgba(200, 80, 255, 0.16);
+    }
+    [data-theme="solar"] {
+      --primary: #ffae00;
+      --primary-glow: rgba(255, 174, 0, 0.48);
+      --secondary: #ff4500;
+      --accent-badge-bg: #ffae00;
+      --accent-badge-text: #0f0700;
+      --border-color: rgba(255, 174, 0, 0.45);
+      --card-shadow: 0 14px 40px rgba(0, 0, 0, 0.82), 0 0 24px rgba(255, 174, 0, 0.16);
+      --grid-color: rgba(255, 174, 0, 0.16);
+    }
+    [data-theme="crimson"] {
+      --primary: #ff2a54;
+      --primary-glow: rgba(255, 42, 84, 0.48);
+      --secondary: #ffd166;
+      --accent-badge-bg: #ff2a54;
+      --accent-badge-text: #0d0003;
+      --border-color: rgba(255, 42, 84, 0.45);
+      --card-shadow: 0 14px 40px rgba(0, 0, 0, 0.82), 0 0 24px rgba(255, 42, 84, 0.16);
+      --grid-color: rgba(255, 42, 84, 0.16);
+    }
+    [data-theme="arctic"] {
+      --primary: #00e5ff;
+      --primary-glow: rgba(0, 229, 255, 0.48);
+      --secondary: #3b82f6;
+      --accent-badge-bg: #00e5ff;
+      --accent-badge-text: #000b0f;
+      --border-color: rgba(0, 229, 255, 0.45);
+      --card-shadow: 0 14px 40px rgba(0, 0, 0, 0.82), 0 0 24px rgba(0, 229, 255, 0.16);
+      --grid-color: rgba(0, 229, 255, 0.16);
+    }
+
+    [data-mode="day"] {
+      --bg-main: #edf2f8;
+      --bg-card: rgba(255, 255, 255, 0.92);
+      --bg-card-inner: rgba(233, 240, 248, 0.95);
+      --text-main: #0b1320;
+      --text-muted: #475569;
+      --keyword-dark: #070c14;
+      --border-color: rgba(15, 23, 42, 0.25);
+      --card-shadow: 0 14px 36px rgba(15, 23, 42, 0.12), 0 0 18px var(--primary-glow);
+      --grid-color: rgba(15, 23, 42, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      font-family: "Rajdhani", sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+      position: relative;
+      padding: 16px 12px 54px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      transition: background-color 0.35s ease, color 0.3s ease;
+    }
+
+    /* 3D Starfield + Depth Perspective Grid */
+    #spaceCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .scene-3d-floor {
+      position: fixed;
+      left: -50%;
+      right: -50%;
+      bottom: -140px;
+      height: 55vh;
+      z-index: 0;
+      pointer-events: none;
+      perspective: 420px;
+      overflow: hidden;
+      opacity: 0.65;
+    }
+
+    .scene-3d-grid {
+      width: 100%;
+      height: 220%;
+      transform-origin: center top;
+      transform: rotateX(72deg);
+      background-image:
+        linear-gradient(var(--grid-color) 1.5px, transparent 1.5px),
+        linear-gradient(90deg, var(--grid-color) 1.5px, transparent 1.5px);
+      background-size: 56px 56px;
+      animation: gridMove3D 6s linear infinite;
+      mask-image: linear-gradient(to top, rgba(0,0,0,0.9) 10%, transparent 90%);
+      -webkit-mask-image: linear-gradient(to top, rgba(0,0,0,0.9) 10%, transparent 90%);
+    }
+
+    @keyframes gridMove3D {
+      from { background-position: 0 0; }
+      to { background-position: 0 56px; }
+    }
+
+    .scene-3d-orb {
+      position: fixed;
+      width: 340px;
+      height: 340px;
+      border-radius: 50%;
+      top: 12%;
+      right: -120px;
+      background: radial-gradient(circle, var(--primary-glow) 0%, transparent 68%);
+      filter: blur(28px);
+      z-index: 0;
+      pointer-events: none;
+      animation: orbFloat 9s ease-in-out infinite alternate;
+    }
+
+    @keyframes orbFloat {
+      from { transform: translateY(0) scale(1); }
+      to { transform: translateY(45px) scale(1.12); }
+    }
+
+    .app-wrapper {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 1120px;
+    }
+
+    /* Left Slide-Out Command Drawer */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.7);
+      backdrop-filter: blur(4px);
+      z-index: 90;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+    .drawer-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .side-drawer {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 295px;
+      max-width: 86vw;
+      height: 100vh;
+      background: var(--bg-card);
+      backdrop-filter: blur(20px);
+      border-right: 2px solid var(--primary);
+      box-shadow: 12px 0 40px rgba(0, 0, 0, 0.7), 0 0 24px var(--primary-glow);
+      z-index: 100;
+      transform: translateX(-105%);
+      transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+      padding: 18px 14px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .side-drawer.open { transform: translateX(0); }
+
+    .drawer-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .drawer-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: "Orbitron", sans-serif;
+      font-size: 0.85rem;
+      font-weight: 900;
+      color: var(--primary);
+    }
+
+    .drawer-brand img {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 2px solid var(--primary);
+      object-fit: cover;
+    }
+
+    .drawer-section-label {
+      font-family: "Orbitron", sans-serif;
+      font-size: 0.66rem;
+      font-weight: 800;
+      letter-spacing: 1.8px;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+      text-transform: uppercase;
+    }
+
+    .drawer-btn {
+      width: 100%;
+      background: var(--bg-card-inner);
+      color: var(--text-main);
+      border: 1px solid var(--border-color);
+      padding: 10px 12px;
+      font-family: "Orbitron", sans-serif;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      text-align: left;
+      clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px));
+      transition: all 0.2s ease;
+    }
+    .drawer-btn:hover {
+      background: var(--primary);
+      color: #040806;
+      box-shadow: 0 0 14px var(--primary-glow);
+      transform: translateX(3px);
+    }
+
+    /* Top Command Bar (Left Menu + Theme Button + Mode + Audio) */
+    .top-bar {
+      position: relative;
+      z-index: 40;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      background: var(--bg-card);
+      backdrop-filter: var(--glass-blur);
+      border: 1.5px solid var(--border-color);
+      border-top: 3px solid var(--primary);
+      padding: 11px 16px;
+      margin-bottom: 22px;
+      box-shadow: var(--card-shadow);
+    }
+
+    .bar-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .ctrl-btn {
+      background: var(--bg-card-inner);
+      color: var(--text-main);
+      border: 1.5px solid var(--border-color);
+      padding: 8px 14px;
+      font-family: "Orbitron", sans-serif;
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 1px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
+      transition: all 0.2s ease;
+    }
+
+    .ctrl-btn:hover,
+    .ctrl-btn.active {
+      background: var(--primary);
+      color: #040806;
+      border-color: var(--primary);
+      box-shadow: 0 0 16px var(--primary-glow);
+      transform: translateY(-2px);
+    }
+
+    /* Proper Theme Dropdown Button */
+    .theme-menu-wrap { position: relative; }
+
+    .theme-dropdown {
+      position: absolute;
+      top: calc(100% + 8px);
+      right: 0;
+      min-width: 205px;
+      background: var(--bg-card);
+      backdrop-filter: blur(18px);
+      border: 1.5px solid var(--primary);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.75), 0 0 22px var(--primary-glow);
+      padding: 8px;
+      display: none;
+      flex-direction: column;
+      gap: 6px;
+      z-index: 60;
+    }
+    .theme-dropdown.open { display: flex; }
+
+    .theme-item {
+      width: 100%;
+      background: var(--bg-card-inner);
+      color: var(--text-main);
+      border: 1px solid var(--border-color);
+      padding: 8px 10px;
+      font-family: "Orbitron", sans-serif;
+      font-size: 0.72rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: 0.2s;
+    }
+    .theme-item:hover {
+      border-color: var(--primary);
+      background: var(--primary-glow);
+    }
+
+    .swatch-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(255,255,255,0.65);
+    }
+
+    /* Strong Cyber Boxes (High Vibe!) */
+    .hero-box,
+    .command-deck,
+    .bento-box,
+    .luxury-footer {
+      position: relative;
+      background: linear-gradient(155deg, var(--bg-card) 0%, var(--bg-card-inner) 100%);
+      backdrop-filter: var(--glass-blur);
+      border: 1.5px solid var(--border-color);
+      border-top: 3px solid var(--primary);
+      box-shadow: var(--card-shadow), inset 0 1px 0 rgba(255,255,255,0.08);
+      clip-path: polygon(
+        18px 0%, calc(100% - 18px) 0%,
+        100% 18px, 100% calc(100% - 18px),
+        calc(100% - 18px) 100%, 18px 100%,
+        0% calc(100% - 18px), 0% 18px
+      );
+      overflow: hidden;
+    }
+
+    .hero-box::after,
+    .bento-box::after {
+      content: "";
+      position: absolute;
+      bottom: 0;
+      right: 0;
+      width: 26px;
+      height: 26px;
+      border-bottom: 2.5px solid var(--secondary);
+      border-right: 2.5px solid var(--secondary);
+      pointer-events: none;
+    }
+
+    .hero-box {
+      padding: 36px 20px 28px;
+      text-align: center;
+      margin-bottom: 22px;
+    }
+
+    /* Electric Orbital Logo */
+    .logo-reactor {
+      position: relative;
+      width: 188px;
+      height: 188px;
+      margin: 0 auto 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .electric-surge {
+      position: absolute;
+      width: 126px;
+      height: 126px;
+      border-radius: 50%;
+      background: conic-gradient(from 0deg, transparent, var(--primary), var(--secondary), transparent, #ff00ea, transparent, var(--primary));
+      filter: blur(8px);
+      animation: electricSpin 2.2s linear infinite, electricFlicker 0.35s infinite alternate;
+      z-index: 1;
+    }
+
+    .electric-arcs {
+      position: absolute;
+      width: 142px;
+      height: 142px;
+      z-index: 2;
+      animation: electricSpinReverse 4s linear infinite;
+      filter: drop-shadow(0 0 8px var(--primary)) drop-shadow(0 0 14px var(--secondary));
+    }
+
+    .orbit-ring {
+      position: absolute;
+      border-radius: 50%;
+      border: 1.5px dashed var(--border-color);
+      pointer-events: none;
+    }
+
+    .ring-1 { width: 152px; height: 152px; animation: orbitRotate 7s linear infinite; }
+    .ring-2 { width: 174px; height: 174px; border-style: dotted; animation: orbitRotateReverse 11s linear infinite; }
+    .ring-3 { width: 192px; height: 192px; border: 1px solid rgba(255,255,255,0.12); animation: orbitRotate 15s linear infinite; }
+
+    .mini-node {
+      position: absolute;
+      border-radius: 50%;
+      animation: rgbNodeShift 2.5s linear infinite;
+    }
+    .ring-1 .mini-node { width: 11px; height: 11px; top: -5.5px; left: calc(50% - 5.5px); }
+    .ring-1 .node-b { top: auto; bottom: -5.5px; animation-delay: -1.2s; }
+    .ring-2 .mini-node { width: 9px; height: 9px; top: calc(50% - 4.5px); left: -4.5px; animation-delay: -0.7s; }
+    .ring-2 .node-b { left: auto; right: -4.5px; animation-delay: -1.8s; }
+    .ring-3 .mini-node { width: 8px; height: 8px; top: 12%; right: 12%; animation-delay: -0.4s; }
+
+    .core-logo {
+      width: 112px;
+      height: 112px;
+      border-radius: 50%;
+      object-fit: cover;
+      position: relative;
+      z-index: 4;
+      border: 3px solid var(--primary);
+      box-shadow: 0 0 28px var(--primary-glow), inset 0 0 14px #000;
+    }
+
+    @keyframes electricSpin { 100% { transform: rotate(360deg) scale(1.04); } }
+    @keyframes electricSpinReverse { 100% { transform: rotate(-360deg); } }
+    @keyframes electricFlicker {
+      0% { opacity: 0.75; transform: scale(0.96); }
+      50% { opacity: 1; transform: scale(1.06); }
+      100% { opacity: 0.85; transform: scale(1.02); }
+    }
+    @keyframes orbitRotate { 100% { transform: rotate(360deg); } }
+    @keyframes orbitRotateReverse { 100% { transform: rotate(-360deg); } }
+    @keyframes rgbNodeShift {
+      0%   { background: #00ff88; box-shadow: 0 0 12px #00ff88; }
+      25%  { background: #00e5ff; box-shadow: 0 0 12px #00e5ff; }
+      50%  { background: #ff00ea; box-shadow: 0 0 12px #ff00ea; }
+      75%  { background: #ffbe00; box-shadow: 0 0 12px #ffbe00; }
+      100% { background: #00ff88; box-shadow: 0 0 12px #00ff88; }
+    }
+
+    .brand-heading {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .empire-giant {
+      font-family: "Orbitron", sans-serif;
+      font-size: clamp(2.2rem, 6.2vw, 4rem);
+      font-weight: 900;
+      letter-spacing: 5px;
+      line-height: 1.05;
+      text-transform: uppercase;
+      background: linear-gradient(135deg, #ffffff 0%, var(--primary) 52%, var(--secondary) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 0 20px var(--primary-glow));
+    }
+
+    [data-mode="day"] .empire-giant {
+      background: linear-gradient(135deg, #060d18 0%, #1e293b 45%, var(--primary) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .stalite-sub {
+      font-family: "Orbitron", sans-serif;
+      font-size: clamp(0.75rem, 2vw, 1rem);
+      font-weight: 800;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      background: var(--accent-badge-bg);
+      color: var(--accent-badge-text);
+      padding: 6px 20px;
+      margin-top: 10px;
+      clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
+      box-shadow: 0 0 18px var(--primary-glow);
+    }
+
+    .dark-bold-tag {
+      display: inline-block;
+      background: var(--accent-badge-bg);
+      color: var(--keyword-dark);
+      font-weight: 900;
+      font-family: "Orbitron", sans-serif;
+      padding: 3px 10px;
+      font-size: 0.72rem;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      clip-path: polygon(6px 0, 100% 0, calc(100% - 6px) 100%, 0 100%);
+      box-shadow: 0 2px 10px var(--primary-glow);
+    }
+
+    .bold-key {
+      font-weight: 800;
+      color: var(--keyword-dark);
+      background: rgba(255, 255, 255, 0.92);
+      padding: 1px 6px;
+      border-radius: 3px;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.76rem;
+    }
+
+    /* Command Deck */
+    .command-deck {
+      padding: 20px;
+      margin-bottom: 22px;
+    }
+
+    .deck-grid {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr 1fr;
+      gap: 12px;
+    }
+    @media (max-width: 768px) { .deck-grid { grid-template-columns: 1fr; } }
+
+    .input-wrap input {
+      width: 100%;
+      background: var(--bg-card-inner);
+      color: var(--text-main);
+      border: 1.5px solid var(--border-color);
+      padding: 14px 16px;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.98rem;
+      font-weight: 700;
+      outline: none;
+      clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
+    }
+    .input-wrap input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 16px var(--primary-glow);
+    }
+
+    .btn-prime {
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      color: #060308;
+      border: none;
+      padding: 14px 18px;
+      font-family: "Orbitron", sans-serif;
+      font-weight: 900;
+      font-size: 0.84rem;
+      letter-spacing: 1px;
+      cursor: pointer;
+      clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
+      box-shadow: 0 4px 20px var(--primary-glow);
+      transition: transform 0.2s ease, filter 0.2s ease;
+    }
+    .btn-prime:hover { transform: translateY(-2px); filter: brightness(1.1); }
+
+    .btn-secondary {
+      background: var(--bg-card-inner);
+      color: var(--primary);
+      border: 1.5px solid var(--primary);
+      padding: 14px 18px;
+      font-family: "Orbitron", sans-serif;
+      font-weight: 800;
+      font-size: 0.82rem;
+      letter-spacing: 1px;
+      cursor: pointer;
+      clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
+      transition: all 0.2s ease;
+    }
+    .btn-secondary:hover { background: var(--primary); color: #060308; }
+
+    /* Bento Grid */
+    .bento-workspace {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .bento-box {
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+    .bento-box:hover {
+      border-color: var(--primary);
+      box-shadow: 0 18px 44px rgba(0,0,0,0.86), 0 0 28px var(--primary-glow);
+      transform: translateY(-3px);
+    }
+
+    .span-8 { grid-column: span 8; }
+    .span-4 { grid-column: span 4; }
+    .span-6 { grid-column: span 6; }
+    .span-3 { grid-column: span 3; }
+    .span-5 { grid-column: span 5; }
+    .span-7 { grid-column: span 7; }
+    .span-12 { grid-column: span 12; }
+
+    @media (max-width: 900px) {
+      .span-8, .span-4, .span-5, .span-7 { grid-column: span 12; }
+      .span-3, .span-6 { grid-column: span 6; }
+    }
+    @media (max-width: 560px) {
+      .span-3, .span-6 { grid-column: span 12; }
+    }
+
+    .box-top-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .metric-big {
+      font-family: "JetBrains Mono", monospace;
+      font-size: clamp(1.4rem, 2.5vw, 1.95rem);
+      font-weight: 800;
+      color: var(--text-main);
+      margin: 6px 0 10px;
+      text-shadow: 0 0 14px var(--primary-glow);
+    }
+
+    .box-micro-info {
+      font-size: 0.88rem;
+      line-height: 1.45;
+      color: var(--text-muted);
+      background: rgba(0, 0, 0, 0.25);
+      padding: 10px 12px;
+      border-left: 3px solid var(--primary);
+    }
+    [data-mode="day"] .box-micro-info { background: rgba(15, 23, 42, 0.05); }
+
+    #map {
+      width: 100%;
+      height: 390px;
+      border: 1.5px solid var(--border-color);
+      background: #02050a;
+      z-index: 1;
+    }
+
+    .map-layer-bar {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+      flex-wrap: wrap;
+    }
+
+    .sat-visual-frame {
+      width: 100%;
+      height: 210px;
+      overflow: hidden;
+      border: 1.5px solid var(--border-color);
+      background: #050a12;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 10px 0;
+    }
+    .sat-visual-frame img { width: 100%; height: 100%; object-fit: cover; }
+
+    .terminal-pre {
+      background: var(--bg-card-inner);
+      border: 1.5px solid var(--border-color);
+      padding: 14px;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.82rem;
+      color: var(--primary);
+      overflow-x: auto;
+      white-space: pre-wrap;
+      line-height: 1.55;
+      margin-top: 10px;
+    }
+
+    .dir-search-bar {
+      width: 100%;
+      background: var(--bg-card-inner);
+      color: var(--text-main);
+      border: 1.5px solid var(--border-color);
+      padding: 11px 14px;
+      font-family: "JetBrains Mono", monospace;
+      margin: 10px 0 14px;
+      outline: none;
+    }
+
+    .sat-grid-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 10px;
+      max-height: 360px;
+      overflow-y: auto;
+      padding-right: 6px;
+    }
+
+    .sat-card-item {
+      background: var(--bg-card-inner);
+      border: 1px solid var(--border-color);
+      border-left: 3px solid var(--primary);
+      padding: 12px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      transition: all 0.2s ease;
+    }
+    .sat-card-item:hover {
+      border-color: var(--primary);
+      background: var(--primary-glow);
+      transform: translateY(-2px);
+    }
+
+    .sat-cat-pill {
+      font-size: 0.66rem;
+      font-family: "Orbitron", sans-serif;
+      font-weight: 800;
+      color: var(--keyword-dark);
+      background: var(--accent-badge-bg);
+      padding: 2px 7px;
+      align-self: flex-start;
+    }
+
+    .tool-info-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin-top: 14px;
+    }
+
+    .info-pillar {
+      background: var(--bg-card-inner);
+      border: 1.5px solid var(--border-color);
+      border-top: 2px solid var(--secondary);
+      padding: 15px;
+    }
+
+    /* Footer */
+    .luxury-footer {
+      padding: 30px 20px;
+      text-align: center;
+      margin-top: 10px;
+    }
+
+    .typewriter-box {
+      font-family: "Orbitron", sans-serif;
+      font-size: clamp(1.05rem, 2.8vw, 1.6rem);
+      font-weight: 900;
+      letter-spacing: 3px;
+      min-height: 2.2em;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 2px;
+      margin-bottom: 10px;
+    }
+
+    .char-span {
+      display: inline-block;
+      opacity: 0;
+      transform: translateY(10px) scale(0.8);
+      animation: letterPop 0.35s forwards;
+      color: var(--primary);
+      text-shadow: 0 0 12px var(--primary-glow);
+    }
+    @keyframes letterPop { to { opacity: 1; transform: translateY(0) scale(1); } }
+
+    .toast-alert {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 120;
+      padding: 10px 16px;
+      background: var(--bg-card);
+      border: 1.5px solid var(--primary);
+      color: var(--text-main);
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.78rem;
+      box-shadow: 0 0 20px var(--primary-glow);
+      display: none;
+    }
+
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: rgba(0,0,0,0.2); }
+    ::-webkit-scrollbar-thumb { background: var(--primary); }
+
+    /* ====== MOBILE RESPONSIVE + 60FPS PERFORMANCE PATCH ====== */
+    html, body { max-width: 100%; overflow-x: hidden; -webkit-text-size-adjust: 100%; }
+    button, a, .sat-card-item { touch-action: manipulation; }
+
+    /* Lightweight rendering: drop heavy GPU backdrop-filter blur on cards */
+    .hero-box, .command-deck, .bento-box, .luxury-footer, .top-bar, .side-drawer, .theme-dropdown {
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+    }
+    .bento-box { will-change: auto; }
+    .scene-3d-orb { filter: none !important; opacity: 0.35; }
+    .electric-surge { filter: blur(4px); }
+    .electric-arcs { filter: none; }
+
+    /* Cleaner compact layout for tablets & phones */
+    @media (max-width: 768px) {
+      body { padding: 10px 8px 40px; }
+      .app-wrapper { max-width: 100%; }
+      .top-bar {
+        padding: 9px 10px;
+        gap: 8px;
+        margin-bottom: 14px;
+      }
+      .bar-group { gap: 6px; }
+      .ctrl-btn {
+        padding: 7px 10px;
+        font-size: 0.66rem;
+        letter-spacing: 0.4px;
+      }
+      .theme-dropdown {
+        right: 0;
+        left: auto;
+        min-width: 180px;
+        max-width: calc(100vw - 24px);
+      }
+      .hero-box {
+        padding: 22px 12px 20px;
+        margin-bottom: 14px;
+      }
+      .logo-reactor { width: 136px; height: 136px; margin-bottom: 14px; }
+      .electric-surge { width: 92px; height: 92px; animation: electricSpin 5s linear infinite; filter: none; opacity: 0.45; }
+      .electric-arcs { width: 104px; height: 104px; }
+      .ring-1 { width: 112px; height: 112px; }
+      .ring-2 { width: 128px; height: 128px; }
+      .ring-3 { display: none; }
+      .core-logo { width: 84px; height: 84px; }
+      .empire-giant {
+        font-size: clamp(1.55rem, 8.2vw, 2.3rem);
+        letter-spacing: 2px;
+      }
+      .stalite-sub {
+        font-size: 0.66rem;
+        letter-spacing: 2px;
+        padding: 5px 12px;
+      }
+      .command-deck { padding: 12px; margin-bottom: 14px; }
+      .input-wrap input, .btn-prime, .btn-secondary {
+        padding: 11px 12px;
+        font-size: 0.82rem;
+      }
+      .bento-workspace { gap: 11px; }
+      .bento-box {
+        padding: 13px;
+        clip-path: polygon(
+          12px 0%, calc(100% - 12px) 0%,
+          100% 12px, 100% calc(100% - 12px),
+          calc(100% - 12px) 100%, 12px 100%,
+          0% calc(100% - 12px), 0% 12px
+        );
+      }
+      .bento-box:hover { transform: none; }
+      #map { height: 280px; }
+      .sat-visual-frame { height: 175px; }
+      .metric-big { font-size: 1.25rem; }
+      .box-micro-info { font-size: 0.8rem; padding: 8px 10px; }
+      .telemetry-mini-grid { grid-template-columns: 1fr 1fr !important; }
+      .scene-3d-floor { display: none; }
+      .scene-3d-orb { display: none; }
+      .dark-bold-tag { font-size: 0.64rem; padding: 2px 8px; }
+      .typewriter-box { font-size: 1rem; letter-spacing: 1.5px; }
+      .luxury-footer { padding: 20px 14px; }
+      .sat-grid-list { grid-template-columns: 1fr; max-height: 300px; }
+    }
+    @media (max-width: 420px) {
+      .span-3, .span-6 { grid-column: span 12 !important; }
+      .telemetry-mini-grid { grid-template-columns: 1fr !important; }
+      .ctrl-btn { padding: 6px 8px; font-size: 0.62rem; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .scene-3d-grid, .electric-surge, .electric-arcs, .orbit-ring, .mini-node { animation: none !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 3D Space Background -->
+  <canvas id="spaceCanvas"></canvas>
+  <div class="scene-3d-orb" aria-hidden="true"></div>
+  <div class="scene-3d-floor" aria-hidden="true"><div class="scene-3d-grid"></div></div>
+
+  <!-- Left Slide-Out Control Drawer -->
+  <div class="drawer-backdrop" id="drawerBackdrop" onclick="toggleDrawer(false)"></div>
+  <aside class="side-drawer" id="sideDrawer" aria-label="Control Menu">
+    <div class="drawer-head">
+      <div class="drawer-brand">
+        <img src="https://dark-empire-free-hosting.ct.ws/uploads/empire.jpg" alt="Dark Empire Tech Logo" />
+        <span>DARK EMPIRE</span>
+      </div>
+      <button class="ctrl-btn" style="padding:5px 10px;" onclick="toggleDrawer(false)">✕</button>
+    </div>
+
+    <div>
+      <div class="drawer-section-label">Navigation</div>
+      <div style="display:grid;gap:7px;">
+        <button class="drawer-btn" onclick="jumpTo('sec-radar')">⚡ Radar Lock Deck</button>
+        <button class="drawer-btn" onclick="jumpTo('sec-map')">🌍 Global Orbital Map</button>
+        <button class="drawer-btn" onclick="jumpTo('sec-telemetry')">📊 Speed & Telemetry</button>
+        <button class="drawer-btn" onclick="jumpTo('sec-tle')">📡 Raw TLE Stream</button>
+        <button class="drawer-btn" onclick="jumpTo('sec-registry')">🛰️ Satellite Registry</button>
+        <button class="drawer-btn" onclick="jumpTo('sec-arch')">⚙️ Tool Architecture</button>
+      </div>
+    </div>
+
+    <div>
+      <div class="drawer-section-label">Quick Actions</div>
+      <div style="display:grid;gap:7px;">
+        <button class="drawer-btn" onclick="toggleDrawer(false); initiateRecon();">⚡ Execute Radar Lock</button>
+        <button class="drawer-btn" onclick="toggleDrawer(false); enableGPS();">📍 Link GPS Coords</button>
+        <button class="drawer-btn" onclick="toggleDrawer(false); downloadIntelReport();">📥 Download Intel (.TXT)</button>
+      </div>
+    </div>
+
+    <div>
+      <div class="drawer-section-label">Display & Map</div>
+      <div style="display:grid;gap:7px;">
+        <button class="drawer-btn" onclick="toggleDayNight()">☀️ / 🌙 Toggle Day / Night</button>
+        <button class="drawer-btn" onclick="toggleSound()">🔊 Toggle Audio</button>
+        <button class="drawer-btn" onclick="switchMapLayer('sat'); toggleDrawer(false);">🌍 Map: Satellite</button>
+        <button class="drawer-btn" onclick="switchMapLayer('dark'); toggleDrawer(false);">🌑 Map: Cyber Dark</button>
+        <button class="drawer-btn" onclick="switchMapLayer('topo'); toggleDrawer(false);">🗺️ Map: Terrain</button>
+      </div>
+    </div>
+
+    <div>
+      <div class="drawer-section-label">Themes</div>
+      <div style="display:grid;gap:7px;">
+        <button class="drawer-btn" onclick="setTheme('crimson', 'Crimson Recon')">🔴 Crimson Recon</button>
+        <button class="drawer-btn" onclick="setTheme('cyber', 'Cyber Matrix')">🟢 Cyber Matrix</button>
+        <button class="drawer-btn" onclick="setTheme('nebula', 'Deep Nebula')">🟣 Deep Nebula</button>
+        <button class="drawer-btn" onclick="setTheme('solar', 'Solar Gold')">🟡 Solar Gold</button>
+        <button class="drawer-btn" onclick="setTheme('arctic', 'Arctic Plasma')">🔵 Arctic Plasma</button>
+      </div>
+    </div>
+  </aside>
+
+  <div class="app-wrapper">
+    <!-- Top Bar: Left Corner Menu Button + Theme Dropdown Button -->
+    <div class="top-bar">
+      <div class="bar-group">
+        <button class="ctrl-btn" id="menuBtn" onclick="toggleDrawer(true)">☰ MENU</button>
+        <span class="dark-bold-tag">ORBITAL OS v5.0</span>
+      </div>
+
+      <div class="bar-group">
+        <button class="ctrl-btn" id="modeBtn" onclick="toggleDayNight()">☀️ DAY / 🌙 NIGHT</button>
+        <button class="ctrl-btn" id="soundBtn" onclick="toggleSound()">🔊 AUDIO: ON</button>
+
+        <div class="theme-menu-wrap">
+          <button class="ctrl-btn" id="themeBtn" onclick="toggleThemeMenu(event)">
+            <span class="swatch-dot" id="themeBtnDot" style="background:#ff2a54;"></span>
+            <span id="themeBtnLabel">THEME</span> ▾
+          </button>
+          <div class="theme-dropdown" id="themeDropdown">
+            <button class="theme-item" onclick="setTheme('crimson', 'Crimson')">
+              <span>Crimson Recon</span>
+              <span class="swatch-dot" style="background:#ff2a54;"></span>
+            </button>
+            <button class="theme-item" onclick="setTheme('cyber', 'Cyber')">
+              <span>Cyber Matrix</span>
+              <span class="swatch-dot" style="background:#00ff88;"></span>
+            </button>
+            <button class="theme-item" onclick="setTheme('nebula', 'Nebula')">
+              <span>Deep Nebula</span>
+              <span class="swatch-dot" style="background:#c850ff;"></span>
+            </button>
+            <button class="theme-item" onclick="setTheme('solar', 'Solar')">
+              <span>Solar Gold</span>
+              <span class="swatch-dot" style="background:#ffae00;"></span>
+            </button>
+            <button class="theme-item" onclick="setTheme('arctic', 'Arctic')">
+              <span>Arctic Plasma</span>
+              <span class="swatch-dot" style="background:#00e5ff;"></span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Hero Section -->
+    <header class="hero-box">
+      <div class="logo-reactor">
+        <div class="electric-surge"></div>
+        <svg class="electric-arcs" viewBox="0 0 100 100" fill="none">
+          <path d="M50 2 L55 12 L46 18 L52 4" stroke="currentColor" stroke-width="1.8" style="color:var(--primary)" />
+          <path d="M98 50 L88 55 L82 46 L96 52" stroke="#00ffff" stroke-width="1.8" />
+          <path d="M50 98 L45 88 L54 82 L48 96" stroke="#ff00ea" stroke-width="1.8" />
+          <path d="M2 50 L12 45 L18 54 L4 48" stroke="currentColor" stroke-width="1.8" style="color:var(--primary)" />
+          <circle cx="50" cy="50" r="44" stroke="url(#elecGrad)" stroke-width="1.5" stroke-dasharray="6 10" />
+          <defs>
+            <linearGradient id="elecGrad" x1="0" y1="0" x2="100" y2="100">
+              <stop offset="0%" stop-color="#ff2a54" />
+              <stop offset="50%" stop-color="#ffd166" />
+              <stop offset="100%" stop-color="#00e5ff" />
+            </linearGradient>
+          </defs>
+        </svg>
+
+        <div class="orbit-ring ring-1">
+          <div class="mini-node"></div>
+          <div class="mini-node node-b"></div>
+        </div>
+        <div class="orbit-ring ring-2">
+          <div class="mini-node"></div>
+          <div class="mini-node node-b"></div>
+        </div>
+        <div class="orbit-ring ring-3">
+          <div class="mini-node"></div>
+        </div>
+
+        <img src="https://dark-empire-free-hosting.ct.ws/uploads/empire.jpg" alt="Dark Empire Tech Logo" class="core-logo" />
+      </div>
+
+      <div class="brand-heading">
+        <div class="empire-giant">DARK EMPIRE</div>
+        <div class="stalite-sub">LIVE SATELLITE TRACKER</div>
+      </div>
+
+      <p style="color:var(--text-muted); max-width:650px; margin:0 auto; font-size:0.96rem;">
+        High-Precision <span class="bold-key">SGP4 ORBITAL TELEMETRY</span> & Deep-Space Reconnaissance Command Center by <span class="bold-key">DARK EMPIRE TECH</span>.
+      </p>
+    </header>
+
+    <!-- Command Deck -->
+    <section class="command-deck" id="sec-radar">
+      <div class="deck-grid">
+        <div class="input-wrap">
+          <input type="text" id="satId" value="25544" placeholder="Enter Target NORAD ID (e.g. 25544)..." />
+        </div>
+        <button class="btn-prime" onclick="initiateRecon()">⚡ EXECUTE RADAR LOCK</button>
+        <button class="btn-secondary" id="gpsBtn" onclick="enableGPS()">🛰️ LINK USER GPS COORDS</button>
+      </div>
+    </section>
+
+    <!-- Bento Workspace -->
+    <section class="bento-workspace">
+      <div class="bento-box span-8" id="sec-map">
+        <div>
+          <div class="box-top-row">
+            <span class="dark-bold-tag">GLOBAL ORBITAL RADAR MAP</span>
+            <span id="liveLockBadge" style="font-family:'JetBrains Mono'; font-size:0.78rem; color:var(--primary);">● TELEMETRY READY</span>
+          </div>
+          <div id="map"></div>
+          <div class="map-layer-bar">
+            <button class="ctrl-btn" onclick="switchMapLayer('sat')">🌍 SATELLITE</button>
+            <button class="ctrl-btn" onclick="switchMapLayer('dark')">🌑 CYBER DARK</button>
+            <button class="ctrl-btn" onclick="switchMapLayer('topo')">🗺️ TERRAIN</button>
+          </div>
+        </div>
+        <div class="box-micro-info" style="margin-top:12px;">
+          <span class="bold-key">MAP INTEL:</span> Real-time ground track and <span class="bold-key">90-MINUTE PREDICTED ORBIT</span> using SGP4 mechanics without dateline wrap glitches.
+        </div>
+      </div>
+
+      <div class="bento-box span-4">
+        <div>
+          <div class="box-top-row">
+            <span class="dark-bold-tag">VISUAL RECON FEED</span>
+            <span id="val-norad-pill" class="bold-key">ID: 25544</span>
+          </div>
+          <div style="font-family:'Orbitron'; font-weight:800; font-size:1.05rem; color:var(--primary);" id="val-satname">
+            AWAITING TARGET LOCK...
+          </div>
+          <div class="sat-visual-frame">
+            <img id="satImage" src="https://dark-empire-free-hosting.ct.ws/uploads/empire.jpg" alt="Spacecraft Visual" />
+          </div>
+        </div>
+        <div class="box-micro-info">
+          <span class="bold-key">OPTICAL SENSOR:</span> Automated spacecraft lookup synced with <span class="bold-key">NORAD CATALOG</span> archive imagery.
+        </div>
+      </div>
+
+      <div class="bento-box span-3" id="sec-telemetry">
+        <div>
+          <div class="box-top-row">
+            <span class="dark-bold-tag">ORBITAL SPEED</span>
+            <span>⚡</span>
+          </div>
+          <div class="metric-big" id="val-speed">--- km/h</div>
+        </div>
+        <div class="box-micro-info">
+          <span class="bold-key">VELOCITY:</span> 3D tangential speed maintaining <span class="bold-key">ORBITAL BALANCE</span>.
+        </div>
+      </div>
+
+      <div class="bento-box span-3">
+        <div>
+          <div class="box-top-row">
+            <span class="dark-bold-tag">ALTITUDE (WGS84)</span>
+            <span>📐</span>
+          </div>
+          <div class="metric-big" id="val-alt">--- km</div>
+        </div>
+        <div class="box-micro-info">
+          <span class="bold-key">ELEVATION:</span> Vertical distance above Earth's <span class="bold-key">MEAN SEA LEVEL</span>.
+        </div>
+      </div>
+
+      <div class="bento-box span-6">
+        <div>
+          <div class="box-top-row">
+            <span class="dark-bold-tag">GEODETIC COORDINATES (LAT / LNG)</span>
+            <span class="bold-key" id="val-orbit-regime">LEO / MEO / GEO</span>
+          </div>
+          <div class="metric-big" id="val-coords">---° , ---°</div>
+        </div>
+        <div class="box-micro-info">
+          <span class="bold-key">NADIR POINT:</span> Exact Earth surface point directly beneath the <span class="bold-key">SPACECRAFT</span>.
+        </div>
+      </div>
+
+      <div class="bento-box span-5">
+        <div>
+          <div class="box-top-row">
+            <span class="dark-bold-tag">PROXIMITY TO YOU</span>
+            <span>📡</span>
+          </div>
+          <div class="metric-big" id="val-user-dist" style="font-size:1.35rem;">GPS NOT LINKED</div>
+        </div>
+        <div class="box-micro-info">
+          <span class="bold-key">SLANT RANGE:</span> Ground distance between your <span class="bold-key">LOCAL UPLINK</span> and the satellite footprint.
+        </div>
+      </div>
+
+      <div class="bento-box span-7">
+        <div>
+          <div class="box-top-row">
+            <span class="dark-bold-tag">CLASSIFIED TELEMETRY</span>
+            <button class="ctrl-btn" onclick="downloadIntelReport()">📥 DOWNLOAD (.TXT)</button>
+          </div>
+          <div class="telemetry-mini-grid" style="display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin:10px 0;">
+            <div style="background:var(--bg-card-inner); padding:10px; border:1px solid var(--border-color); text-align:center;">
+              <div style="font-size:0.74rem; color:var(--text-muted);">LAUNCH YEAR</div>
+              <div style="font-family:'JetBrains Mono'; font-size:1.2rem; font-weight:800;" id="info-launch">---</div>
+            </div>
+            <div style="background:var(--bg-card-inner); padding:10px; border:1px solid var(--border-color); text-align:center;">
+              <div style="font-size:0.74rem; color:var(--text-muted);">ORBITAL PERIOD</div>
+              <div style="font-family:'JetBrains Mono'; font-size:1.2rem; font-weight:800;" id="info-period">--- MIN</div>
+            </div>
+            <div style="background:var(--bg-card-inner); padding:10px; border:1px solid var(--border-color); text-align:center;">
+              <div style="font-size:0.74rem; color:var(--text-muted);">TOTAL MILEAGE</div>
+              <div style="font-family:'JetBrains Mono'; font-size:1.1rem; font-weight:800; color:var(--primary);" id="info-dist">---</div>
+            </div>
+          </div>
+        </div>
+        <div class="box-micro-info">
+          <span class="bold-key">ARCHIVE:</span> Computed from <span class="bold-key">KEPLERIAN MEAN MOTION</span> since orbital insertion.
+        </div>
+      </div>
+
+      <div class="bento-box span-12" id="sec-tle">
+        <div class="box-top-row">
+          <span class="dark-bold-tag">RAW TWO-LINE ELEMENT (TLE) STREAM</span>
+          <span class="bold-key">NORAD SGP4 FORMAT</span>
+        </div>
+        <pre class="terminal-pre" id="output">SYSTEM STANDBY... CLICK [EXECUTE RADAR LOCK] OR SELECT A SATELLITE BELOW.</pre>
+        <div class="box-micro-info" style="margin-top:10px;">
+          <span class="bold-key">TLE DECODER:</span> Raw orbital parameters encoding <span class="bold-key">INCLINATION, ECCENTRICITY & EPOCH</span>.
+        </div>
+      </div>
+
+      <div class="bento-box span-12" id="sec-registry">
+        <div class="box-top-row">
+          <span class="dark-bold-tag">EXPANDED NORAD SATELLITE REGISTRY</span>
+          <span class="bold-key" id="satCountBadge">28 TARGETS LOADED</span>
+        </div>
+        <input type="text" id="dirSearch" class="dir-search-bar" placeholder="🔍 Search by Satellite Name, Category, or NORAD ID..." onkeyup="filterDirectory()" />
+        <div class="sat-grid-list" id="directoryList"></div>
+      </div>
+
+      <div class="bento-box span-12" id="sec-arch">
+        <div class="box-top-row">
+          <span class="dark-bold-tag">SYSTEM ARCHITECTURE & TOOL INFORMATION</span>
+          <span class="bold-key">DARK EMPIRE ORBITAL ENGINE</span>
+        </div>
+        <div class="tool-info-grid">
+          <div class="info-pillar">
+            <span class="dark-bold-tag">01. SGP4 PROPAGATOR</span>
+            <p style="font-size:0.88rem; color:var(--text-muted); line-height:1.45; margin-top:8px;">
+              Calculates real-time <span class="bold-key">ECI VECTORS</span> accounting for drag and Earth's gravitational field.
+            </p>
+          </div>
+          <div class="info-pillar">
+            <span class="dark-bold-tag">02. LIVE PROXY UPLINK</span>
+            <p style="font-size:0.88rem; color:var(--text-muted); line-height:1.45; margin-top:8px;">
+              Fetches fresh <span class="bold-key">NORAD TLE PACKETS</span> via the serverless orbital relay.
+            </p>
+          </div>
+          <div class="info-pillar">
+            <span class="dark-bold-tag">03. GEODETIC CONVERSION</span>
+            <p style="font-size:0.88rem; color:var(--text-muted); line-height:1.45; margin-top:8px;">
+              Transforms <span class="bold-key">GMST</span> into pinpoint WGS-84 latitude, longitude, and altitude.
+            </p>
+          </div>
+          <div class="info-pillar">
+            <span class="dark-bold-tag">04. INTEL EXPORT</span>
+            <p style="font-size:0.88rem; color:var(--text-muted); line-height:1.45; margin-top:8px;">
+              Generates offline <span class="bold-key">RECON REPORTS (.TXT)</span> with full telemetry and TLE strings.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Footer (No WhatsApp channel button/link as requested) -->
+    <footer class="luxury-footer">
+      <div class="typewriter-box" id="letterByLetterFooter"></div>
+      <p style="color:var(--text-muted); font-size:0.95rem;">
+        Stay connected with <span class="bold-key">DARK EMPIRE TECH</span> for advanced tools, APIs, and cyber utilities.
+      </p>
+    </footer>
+  </div>
+
+  <div class="toast-alert" id="toastAlert"></div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/satellite.js/4.1.4/satellite.min.js"></script>
+
+  <script>
+    const EMPIRE_LOGO = "https://dark-empire-free-hosting.ct.ws/uploads/empire.jpg";
+
+    /* 3D Parallax Starfield Canvas */
+    const canvas = document.getElementById("spaceCanvas");
+    const ctx = canvas.getContext("2d");
+    let stars = [];
+    let mouseX = 0, mouseY = 0;
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener("resize", resizeCanvas);
+    window.addEventListener("mousemove", (e) => {
+      mouseX = (e.clientX / window.innerWidth - 0.5) * 20;
+      mouseY = (e.clientY / window.innerHeight - 0.5) * 20;
+    });
+    resizeCanvas();
+
+    const isMobileDevice = window.innerWidth <= 768;
+    const starCount = isMobileDevice ? 38 : 85;
+    for (let i = 0; i < starCount; i++) {
+      stars.push({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        z: Math.random() * 1.8 + 0.4,
+        speed: Math.random() * 0.4 + 0.08,
+        alpha: Math.random() * 0.8 + 0.2
+      });
+    }
+
+    function animateStars() {
+      if (document.hidden) { requestAnimationFrame(animateStars); return; }
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      const isDay = document.documentElement.getAttribute("data-mode") === "day";
+      stars.forEach((s) => {
+        s.y -= s.speed * s.z;
+        if (s.y < 0) {
+          s.y = canvas.height;
+          s.x = Math.random() * canvas.width;
+        }
+        const drawX = s.x + mouseX * s.z * 0.6;
+        const drawY = s.y + mouseY * s.z * 0.6;
+        ctx.beginPath();
+        ctx.arc(drawX, drawY, s.z * 0.9, 0, Math.PI * 2);
+        ctx.fillStyle = isDay ? `rgba(15,23,42,${s.alpha * 0.22})` : `rgba(235,240,255,${s.alpha})`;
+        ctx.fill();
+      });
+      requestAnimationFrame(animateStars);
+    }
+    animateStars();
+
+    /* Toast Helper */
+    let toastTimer;
+    function showToast(msg) {
+      const el = document.getElementById("toastAlert");
+      el.textContent = msg;
+      el.style.display = "block";
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { el.style.display = "none"; }, 2200);
+    }
+
+    /* Drawer & Theme Controls */
+    function toggleDrawer(open) {
+      document.getElementById("sideDrawer").classList.toggle("open", open);
+      document.getElementById("drawerBackdrop").classList.toggle("open", open);
+    }
+
+    function jumpTo(id) {
+      toggleDrawer(false);
+      const el = document.getElementById(id);
+      if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    function toggleThemeMenu(e) {
+      e.stopPropagation();
+      document.getElementById("themeDropdown").classList.toggle("open");
+    }
+
+    document.addEventListener("click", () => {
+      document.getElementById("themeDropdown").classList.remove("open");
+    });
+
+    const themeColors = {
+      crimson: "#ff2a54",
+      cyber: "#00ff88",
+      nebula: "#c850ff",
+      solar: "#ffae00",
+      arctic: "#00e5ff"
+    };
+
+    function setTheme(themeName, label) {
+      document.documentElement.setAttribute("data-theme", themeName);
+      document.getElementById("themeBtnDot").style.background = themeColors[themeName] || "#ff2a54";
+      if (label) document.getElementById("themeBtnLabel").textContent = label.toUpperCase();
+      document.getElementById("themeDropdown").classList.remove("open");
+      try { localStorage.setItem("de_sat_theme", themeName); } catch {}
+      showToast(`Theme switched: ${label || themeName}`);
+      playBeep(950, "sine", 0.1, 0.15);
+    }
+
+    function toggleDayNight() {
+      const html = document.documentElement;
+      const next = html.getAttribute("data-mode") === "night" ? "day" : "night";
+      html.setAttribute("data-mode", next);
+      showToast(`Mode: ${next.toUpperCase()}`);
+      playBeep(720, "triangle", 0.12, 0.15);
+    }
+
+    /* Audio Synthesizer */
+    let audioCtx;
+    let soundEnabled = true;
+
+    function initAudio() {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+    }
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      document.getElementById("soundBtn").textContent = soundEnabled ? "🔊 AUDIO: ON" : "🔇 AUDIO: MUTED";
+      showToast(soundEnabled ? "Audio enabled" : "Audio muted");
+    }
+    function playBeep(freq, type, duration, vol) {
+      if (!soundEnabled || !audioCtx) return;
+      try {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch {}
+    }
+
+    /* Satellite Registry */
+    const satelliteDatabase = [
+      { category: "SPACE STATION", name: "International Space Station (ISS)", id: "25544" },
+      { category: "SPACE STATION", name: "Tiangong Space Station (CSS)", id: "48274" },
+      { category: "PAKISTAN SPACE", name: "PRSS-1 (Pak Remote Sensing)", id: "43546" },
+      { category: "PAKISTAN SPACE", name: "PakTES-1A (Experimental)", id: "43547" },
+      { category: "PAKISTAN SPACE", name: "PAKSAT-MM1R (Comms)", id: "59906" },
+      { category: "CLASSIFIED SPY", name: "USA 224 (KH-11 Keyhole Optical)", id: "37348" },
+      { category: "CLASSIFIED SPY", name: "USA 245 (NROL-65 Recon)", id: "39232" },
+      { category: "CLASSIFIED SPY", name: "USA 276 (NROL-76 Classified)", id: "42681" },
+      { category: "CLASSIFIED SPY", name: "USA 314 (NROL-82 Keyhole)", id: "48247" },
+      { category: "CLASSIFIED SPY", name: "Kosmos 2542 (Inspector Sat)", id: "44797" },
+      { category: "CLASSIFIED SPY", name: "Kosmos 2558 (Military Recon)", id: "53323" },
+      { category: "CLASSIFIED SPY", name: "Yaogan-35A (Military Radar)", id: "52907" },
+      { category: "SPACE TELESCOPE", name: "Hubble Space Telescope (HST)", id: "20580" },
+      { category: "SPACE TELESCOPE", name: "Fermi Gamma-ray Telescope", id: "33053" },
+      { category: "SPACE TELESCOPE", name: "Chandra X-Ray Observatory", id: "25867" },
+      { category: "SPACE TELESCOPE", name: "CHEOPS Exoplanet Hunter", id: "44874" },
+      { category: "EARTH / WEATHER", name: "NOAA-19 (Weather Polar)", id: "33591" },
+      { category: "EARTH / WEATHER", name: "NOAA-20 (JPSS-1 Weather)", id: "43013" },
+      { category: "EARTH / WEATHER", name: "Terra (EOS AM-1 NASA)", id: "25994" },
+      { category: "EARTH / WEATHER", name: "Aqua (NASA Earth Science)", id: "27424" },
+      { category: "EARTH / WEATHER", name: "Sentinel-2A (ESA Optical)", id: "40697" },
+      { category: "EARTH / WEATHER", name: "Landsat 9 (Earth Imaging)", id: "49260" },
+      { category: "NAVIGATION GPS", name: "GPS BIIR-2 (PRN 13)", id: "24876" },
+      { category: "NAVIGATION GPS", name: "Galileo-FM15 (EU Nav)", id: "43564" },
+      { category: "NAVIGATION GPS", name: "BeiDou-3 M1 (China Nav)", id: "43001" },
+      { category: "STARLINK / COMMS", name: "Starlink-1007 (SpaceX)", id: "44713" },
+      { category: "STARLINK / COMMS", name: "Starlink-30122 (V2 Mini)", id: "53883" },
+      { category: "SPECIAL OBJECT", name: "BlueWalker 3 (Huge Array)", id: "53807" }
+    ];
+
+    function renderDirectory(searchQuery = "") {
+      const container = document.getElementById("directoryList");
+      container.innerHTML = "";
+      const q = searchQuery.toLowerCase().trim();
+      const filtered = satelliteDatabase.filter((s) =>
+        s.name.toLowerCase().includes(q) || s.id.includes(q) || s.category.toLowerCase().includes(q)
+      );
+      document.getElementById("satCountBadge").textContent = `${filtered.length} TARGETS LOADED`;
+      if (!filtered.length) {
+        container.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:20px;color:var(--primary);">[!] NO MATCHING SPACECRAFT — ENTER ANY NORAD ID ABOVE.</div>`;
+        return;
+      }
+      filtered.forEach((sat) => {
+        const card = document.createElement("div");
+        card.className = "sat-card-item";
+        card.onclick = () => loadAndScan(sat.id);
+        card.innerHTML = `
+          <span class="sat-cat-pill">${sat.category}</span>
+          <div style="font-weight:800;font-size:0.96rem;color:var(--text-main);">${sat.name}</div>
+          <div style="font-family:'JetBrains Mono';font-size:0.8rem;color:var(--primary);">NORAD ID: #${sat.id}</div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    function filterDirectory() { renderDirectory(document.getElementById("dirSearch").value); }
+    function loadAndScan(id) {
+      document.getElementById("satId").value = id;
+      window.scrollTo({ top: 180, behavior: "smooth" });
+      initiateRecon();
+    }
+
+    /* Footer Typewriter */
+    const footerPhrase = "Powered By Dark    Empire Tech";
+    const footerBox = document.getElementById("letterByLetterFooter");
+    function runFooterLetterAnimation() {
+      footerBox.innerHTML = "";
+      [...footerPhrase].forEach((ch, idx) => {
+        const span = document.createElement("span");
+        span.className = "char-span";
+        span.innerHTML = ch === " " ? "&nbsp;" : ch;
+        span.style.animationDelay = `${idx * 0.08}s`;
+        footerBox.appendChild(span);
+      });
+    }
+    // Run once cleanly for smooth mobile performance
+
+    /* Leaflet Map & Orbital Engine */
+    let map, tileLayer, marker, userMarker, trajectoryGroup;
+    let trackingInterval;
+    let userLat = null, userLng = null;
+    let currentReportData = "";
+
+    const mapTiles = {
+      sat: "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+      dark: "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}",
+      topo: "https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}"
+    };
+
+    function initMap() {
+      if (map || !window.L) return;
+      map = L.map("map", { zoomControl: true }).setView([20, 30], 2);
+      tileLayer = L.tileLayer(mapTiles.sat, { attribution: "Dark Empire Orbital Recon" }).addTo(map);
+      const satIcon = L.divIcon({
+        className: "empire-sat-marker",
+        html: `<div style="width:16px;height:16px;border-radius:50%;background:#ff2a54;border:2px solid #fff;box-shadow:0 0 18px #ff2a54,0 0 30px #ffd166;"></div>`,
+        iconSize: [16, 16],
+        iconAnchor: [8, 8]
+      });
+      marker = L.marker([0, 0], { icon: satIcon }).addTo(map);
+      trajectoryGroup = L.layerGroup().addTo(map);
+    }
+
+    function switchMapLayer(type) {
+      if (!map || !tileLayer) return;
+      map.removeLayer(tileLayer);
+      tileLayer = L.tileLayer(mapTiles[type], { attribution: "Dark Empire Orbital Recon" }).addTo(map);
+      showToast(`Map layer: ${type.toUpperCase()}`);
+      playBeep(650, "sine", 0.08, 0.15);
+    }
+
+    async function enableGPS() {
+      initAudio();
+      playBeep(880, "square", 0.18, 0.25);
+      const btn = document.getElementById("gpsBtn");
+      btn.textContent = "⏳ LINKING GPS...";
+
+      const lockUserCoords = (lat, lng, modeLabel) => {
+        userLat = parseFloat(lat);
+        userLng = parseFloat(lng);
+        btn.textContent = `✓ ${modeLabel} LINKED LIVE`;
+        initMap();
+        const userIcon = L.divIcon({
+          className: "user-loc-icon",
+          html: `<div style="background:#00d4ff;width:14px;height:14px;border:2px solid #fff;border-radius:50%;box-shadow:0 0 16px #00d4ff;"></div>`,
+          iconSize: [14, 14],
+          iconAnchor: [7, 7]
+        });
+        if (userMarker) map.removeLayer(userMarker);
+        userMarker = L.marker([userLat, userLng], { icon: userIcon }).addTo(map);
+        userMarker.bindPopup(`<b>YOUR GROUND STATION (${modeLabel})</b>`).openPopup();
+        map.setView([userLat, userLng], 4, { animate: true });
+      };
+
+      const fallbackToNetworkGeo = async () => {
+        btn.textContent = "⏳ USING NETWORK RADAR...";
+        try {
+          const res = await fetch("https://ipwho.is/");
+          const data = await res.json();
+          if (data.success && data.latitude && data.longitude) {
+            lockUserCoords(data.latitude, data.longitude, "NET-RADAR");
+            return;
+          }
+          throw new Error("Primary Geo API failed");
+        } catch {
+          try {
+            const res2 = await fetch("https://get.geojs.io/v1/ip/geo.json");
+            const data2 = await res2.json();
+            lockUserCoords(data2.latitude, data2.longitude, "NET-RADAR");
+          } catch {
+            btn.textContent = "⚠️ SIGNAL BLOCKED";
+          }
+        }
+      };
+
+      if (navigator.geolocation && window.isSecureContext) {
+        navigator.geolocation.getCurrentPosition(
+          (pos) => lockUserCoords(pos.coords.latitude, pos.coords.longitude, "SAT-GPS"),
+          fallbackToNetworkGeo,
+          { enableHighAccuracy: false, timeout: 6000, maximumAge: 60000 }
+        );
+      } else {
+        fallbackToNetworkGeo();
+      }
+    }
+
+    function downloadIntelReport() {
+      if (!currentReportData) {
+        showToast("Run a radar scan first!");
+        return;
+      }
+      const blob = new Blob([currentReportData], { type: "text/plain" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `DARK_EMPIRE_SAT_INTEL_${document.getElementById("satId").value}.txt`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("Intel report downloaded!");
+    }
+
+    async function initiateRecon() {
+      initAudio();
+      playBeep(1150, "sawtooth", 0.35, 0.2);
+      const id = document.getElementById("satId").value.trim();
+      const out = document.getElementById("output");
+      if (!id) {
+        out.textContent = "[!] ERROR: PLEASE INPUT A VALID NORAD ID.";
+        return;
+      }
+
+      clearInterval(trackingInterval);
+      window._didInitialPan = false;
+      initMap();
+      document.getElementById("val-norad-pill").textContent = `ID: ${id}`;
+      document.getElementById("liveLockBadge").textContent = "● ACQUIRING UPLINK...";
+      out.textContent = `> CONNECTING TO DARK EMPIRE ORBITAL RELAY...\n> REQUESTING KEPLERIAN TLE FOR NORAD #${id}...`;
+
+      try {
+        const response = await fetch(`https://nexgen-stalite-location-checker-api.vercel.app/api/tracker?id=${encodeURIComponent(id)}`);
+        const data = await response.json();
+        if (data.status !== "success") throw new Error(data.message || "Target TLE unavailable.");
+        const satData = data.satellite_data;
+
+        document.getElementById("val-satname").textContent = satData.name;
+        document.getElementById("liveLockBadge").textContent = "● LOCKED & TRACKING";
+        const satrec = satellite.twoline2satrec(satData.tle_line_1, satData.tle_line_2);
+
+        trajectoryGroup.clearLayers();
+        const segments = [];
+        let currentSegment = [];
+        let prevLng = null;
+
+        for (let i = 0; i <= 95; i += 2) {
+          const t = new Date(Date.now() + i * 60000);
+          const pv = satellite.propagate(satrec, t);
+          if (pv.position) {
+            const gd = satellite.eciToGeodetic(pv.position, satellite.gstime(t));
+            const lat = satellite.degreesLat(gd.latitude);
+            const lng = satellite.degreesLong(gd.longitude);
+            if (prevLng !== null && Math.abs(lng - prevLng) > 180) {
+              segments.push(currentSegment);
+              currentSegment = [];
+            }
+            currentSegment.push([lat, lng]);
+            prevLng = lng;
+          }
+        }
+        if (currentSegment.length) segments.push(currentSegment);
+        segments.forEach((seg) => {
+          L.polyline(seg, { color: "#ff2a54", weight: 2.5, dashArray: "6, 6", opacity: 0.85 }).addTo(trajectoryGroup);
+        });
+
+        let launchYear = parseInt(satData.tle_line_1.substring(9, 11).trim(), 10);
+        launchYear = launchYear > 56 ? 1900 + launchYear : 2000 + launchYear;
+        const revsPerDay = parseFloat(satData.tle_line_2.substring(52, 63));
+        const orbitalPeriodMins = (1440 / revsPerDay).toFixed(1);
+        const daysInSpace = Math.max(1, (Date.now() - new Date(`${launchYear}-01-01`).getTime()) / 86400000);
+
+        document.getElementById("info-launch").textContent = launchYear;
+        document.getElementById("info-period").textContent = `${orbitalPeriodMins} MIN`;
+
+        const updateTelemetry = () => {
+          const now = new Date();
+          const pv = satellite.propagate(satrec, now);
+          if (!pv.position) return;
+          const gd = satellite.eciToGeodetic(pv.position, satellite.gstime(now));
+          const lat = satellite.degreesLat(gd.latitude);
+          const lng = satellite.degreesLong(gd.longitude);
+          const alt = gd.height;
+          const v = pv.velocity;
+          const speedKmh = Math.sqrt(v.x * v.x + v.y * v.y + v.z * v.z) * 3600;
+          const regime = alt < 2000 ? "LOW EARTH ORBIT (LEO)" : (alt < 35000 ? "MEDIUM ORBIT (MEO)" : "GEOSTATIONARY (GEO)");
+          const totalDistance = Math.round(daysInSpace * revsPerDay * (2 * Math.PI * (6371 + alt)));
+
+          document.getElementById("val-speed").textContent = `${Math.round(speedKmh).toLocaleString()} km/h`;
+          document.getElementById("val-alt").textContent = `${alt.toFixed(1)} km`;
+          document.getElementById("val-coords").textContent = `${lat.toFixed(4)}° , ${lng.toFixed(4)}°`;
+          document.getElementById("val-orbit-regime").textContent = regime;
+          document.getElementById("info-dist").textContent = `${(totalDistance / 1e6).toFixed(1)}M KM`;
+
+          let distText = "GPS NOT LINKED";
+          if (userLat !== null && userLng !== null && map) {
+            const distKm = (map.distance([lat, lng], [userLat, userLng]) / 1000).toLocaleString("en-US", { maximumFractionDigits: 1 });
+            distText = `${distKm} KM FROM YOU`;
+          }
+          document.getElementById("val-user-dist").textContent = distText;
+
+          if (marker && map) {
+            marker.setLatLng([lat, lng]);
+            if (!window._didInitialPan) {
+              map.setView([lat, lng], 3, { animate: false });
+              window._didInitialPan = true;
+            }
+          }
+
+          currentReportData =
+            `===============================================\n` +
+            `  DARK EMPIRE LIVE SATELLITE - INTEL REPORT    \n` +
+            `===============================================\n` +
+            `TARGET SPACECRAFT : ${satData.name}\n` +
+            `NORAD CATALOG ID  : ${satData.norad_id}\n` +
+            `ORBITAL REGIME    : ${regime}\n` +
+            `UTC TIMESTAMP     : ${now.toISOString()}\n` +
+            `-----------------------------------------------\n` +
+            `ORBITAL VELOCITY  : ${speedKmh.toFixed(2)} km/h\n` +
+            `WGS84 ALTITUDE    : ${alt.toFixed(2)} km\n` +
+            `NADIR COORDINATES : ${lat.toFixed(4)}°, ${lng.toFixed(4)}°\n` +
+            `ORBITAL PERIOD    : ${orbitalPeriodMins} Minutes\n` +
+            `USER PROXIMITY    : ${distText}\n` +
+            `LAUNCH YEAR       : ${launchYear}\n` +
+            `-----------------------------------------------\n` +
+            `${satData.tle_line_1}\n${satData.tle_line_2}\n` +
+            `===============================================\n` +
+            `POWERED BY DARK     EMPIRE TECH\n`;
+        };
+
+        updateTelemetry();
+        trackingInterval = setInterval(updateTelemetry, 1000);
+
+        out.textContent =
+          `[✓] ORBITAL LOCK ESTABLISHED: ${satData.name} (#${satData.norad_id})\n` +
+          `---------------------------------------------------------------------\n` +
+          `TLE LINE 1 : ${satData.tle_line_1}\n` +
+          `TLE LINE 2 : ${satData.tle_line_2}`;
+
+        let imageUrl = EMPIRE_LOGO;
+        const cleanName = satData.name.replace(/\([^)]*\)/g, "").trim();
+        try {
+          const sRes = await fetch(`https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(cleanName + " satellite spacecraft")}&utf8=&format=json&origin=*`);
+          const sJson = await sRes.json();
+          if (sJson.query && sJson.query.search.length > 0) {
+            const iRes = await fetch(`https://en.wikipedia.org/w/api.php?action=query&titles=${encodeURIComponent(sJson.query.search[0].title)}&prop=pageimages&format=json&pithumbsize=600&origin=*`);
+            const iJson = await iRes.json();
+            const pageId = Object.keys(iJson.query.pages)[0];
+            if (iJson.query.pages[pageId].thumbnail) imageUrl = iJson.query.pages[pageId].thumbnail.source;
+          }
+        } catch {}
+        document.getElementById("satImage").src = imageUrl;
+      } catch (err) {
+        clearInterval(trackingInterval);
+        document.getElementById("liveLockBadge").textContent = "● UPLINK ERROR";
+        out.textContent = `[!] RADAR LOCK FAILED: ${err.message}`;
+      }
+    }
+
+    window.onload = () => {
+      try {
+        const saved = localStorage.getItem("de_sat_theme");
+        if (saved && themeColors[saved]) {
+          document.documentElement.setAttribute("data-theme", saved);
+          document.getElementById("themeBtnDot").style.background = themeColors[saved];
+          document.getElementById("themeBtnLabel").textContent = saved.toUpperCase();
+        }
+      } catch {}
+      renderDirectory();
+      runFooterLetterAnimation();
+      initMap();
+      initiateRecon();
+    };
+  </script>
+</body>
+</html>
