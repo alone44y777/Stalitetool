@@ -10,7 +10,7 @@
   <link rel="icon" type="image/jpeg" href="https://dark-empire-free-hosting.ct.ws/uploads/empire.jpg?v=2" />
   <link rel="shortcut icon" type="image/jpeg" href="https://dark-empire-free-hosting.ct.ws/uploads/empire.jpg?v=2" />
   <link rel="apple-touch-icon" href="https://dark-empire-free-hosting.ct.ws/uploads/empire.jpg?v=2" />
-  <meta property="og:title" content="DARK EMPIRE Live Satellite Tracker Tool" />
+  <meta property="og:title" content="DARK EMPIRE Live Satellite Tracker" />
   <meta property="og:description" content="Real-time SGP4 orbital telemetry, radar lock, and satellite tracking by Dark Empire Tech." />
   <meta property="og:image" content="https://dark-empire-free-hosting.ct.ws/uploads/empire.jpg" />
 
@@ -1234,7 +1234,7 @@
       <div class="bento-box span-12" id="sec-registry">
         <div class="box-top-row">
           <span class="dark-bold-tag">EXPANDED NORAD SATELLITE REGISTRY</span>
-          <span class="bold-key" id="satCountBadge">28 TARGETS LOADED</span>
+          <span class="bold-key" id="satCountBadge">77 VERIFIED TARGETS</span>
         </div>
         <input type="text" id="dirSearch" class="dir-search-bar" placeholder="🔍 Search by Satellite Name, Category, or NORAD ID..." onkeyup="filterDirectory()" />
         <div class="sat-grid-list" id="directoryList"></div>
@@ -1429,34 +1429,83 @@
 
     /* Satellite Registry */
     const satelliteDatabase = [
-      { category: "SPACE STATION", name: "International Space Station (ISS)", id: "25544" },
-      { category: "SPACE STATION", name: "Tiangong Space Station (CSS)", id: "48274" },
-      { category: "PAKISTAN SPACE", name: "PRSS-1 (Pak Remote Sensing)", id: "43546" },
-      { category: "PAKISTAN SPACE", name: "PakTES-1A (Experimental)", id: "43547" },
-      { category: "PAKISTAN SPACE", name: "PAKSAT-MM1R (Comms)", id: "59906" },
-      { category: "CLASSIFIED SPY", name: "USA 224 (KH-11 Keyhole Optical)", id: "37348" },
-      { category: "CLASSIFIED SPY", name: "USA 245 (NROL-65 Recon)", id: "39232" },
-      { category: "CLASSIFIED SPY", name: "USA 276 (NROL-76 Classified)", id: "42681" },
-      { category: "CLASSIFIED SPY", name: "USA 314 (NROL-82 Keyhole)", id: "48247" },
-      { category: "CLASSIFIED SPY", name: "Kosmos 2542 (Inspector Sat)", id: "44797" },
-      { category: "CLASSIFIED SPY", name: "Kosmos 2558 (Military Recon)", id: "53323" },
-      { category: "CLASSIFIED SPY", name: "Yaogan-35A (Military Radar)", id: "52907" },
-      { category: "SPACE TELESCOPE", name: "Hubble Space Telescope (HST)", id: "20580" },
-      { category: "SPACE TELESCOPE", name: "Fermi Gamma-ray Telescope", id: "33053" },
-      { category: "SPACE TELESCOPE", name: "Chandra X-Ray Observatory", id: "25867" },
-      { category: "SPACE TELESCOPE", name: "CHEOPS Exoplanet Hunter", id: "44874" },
-      { category: "EARTH / WEATHER", name: "NOAA-19 (Weather Polar)", id: "33591" },
-      { category: "EARTH / WEATHER", name: "NOAA-20 (JPSS-1 Weather)", id: "43013" },
-      { category: "EARTH / WEATHER", name: "Terra (EOS AM-1 NASA)", id: "25994" },
-      { category: "EARTH / WEATHER", name: "Aqua (NASA Earth Science)", id: "27424" },
-      { category: "EARTH / WEATHER", name: "Sentinel-2A (ESA Optical)", id: "40697" },
-      { category: "EARTH / WEATHER", name: "Landsat 9 (Earth Imaging)", id: "49260" },
-      { category: "NAVIGATION GPS", name: "GPS BIIR-2 (PRN 13)", id: "24876" },
-      { category: "NAVIGATION GPS", name: "Galileo-FM15 (EU Nav)", id: "43564" },
-      { category: "NAVIGATION GPS", name: "BeiDou-3 M1 (China Nav)", id: "43001" },
-      { category: "STARLINK / COMMS", name: "Starlink-1007 (SpaceX)", id: "44713" },
-      { category: "STARLINK / COMMS", name: "Starlink-30122 (V2 Mini)", id: "53883" },
-      { category: "SPECIAL OBJECT", name: "BlueWalker 3 (Huge Array)", id: "53807" }
+      { category: "SPACE STATION", name: "CSS [Segment 28]", id: "48274" },
+      { category: "SPACE STATION", name: "ISS [Segment 60]", id: "25544" },
+      { category: "STARLINK / COMMS", name: "STARLINK-31861", id: "59906" },
+      { category: "RECON / RADAR", name: "COSMOS 2542", id: "44797" },
+      { category: "SPACE TELESCOPE", name: "HST", id: "20580" },
+      { category: "RECON / RADAR", name: "COSMOS 2558", id: "53323" },
+      { category: "RECON / RADAR", name: "YAOGAN-35 02A", id: "52907" },
+      { category: "SPACE TELESCOPE", name: "FGRST (GLAST)", id: "33053" },
+      { category: "SPACE TELESCOPE", name: "CXO", id: "25867" },
+      { category: "EARTH / WEATHER", name: "NOAA 19", id: "33591" },
+      { category: "SPACE TELESCOPE", name: "CHEOPS", id: "44874" },
+      { category: "EARTH / WEATHER", name: "NOAA 20 (JPSS-1)", id: "43013" },
+      { category: "EARTH / WEATHER", name: "AQUA", id: "27424" },
+      { category: "EARTH / WEATHER", name: "TERRA", id: "25994" },
+      { category: "EARTH / WEATHER", name: "LANDSAT 9", id: "49260" },
+      { category: "EARTH / WEATHER", name: "SENTINEL-2A", id: "40697" },
+      { category: "NAVIGATION GPS", name: "NAVSTAR 43 (USA 132)", id: "24876" },
+      { category: "NAVIGATION GPS", name: "GALILEO221 [GAL]", id: "43564" },
+      { category: "STARLINK / COMMS", name: "STARLINK-1007", id: "44713" },
+      { category: "NAVIGATION GPS", name: "BEIDOU3M1 [SHA]", id: "43001" },
+      { category: "STARLINK / COMMS", name: "BLUEWALKER-3", id: "53807" },
+      { category: "EARTH / WEATHER", name: "LANDSAT 8", id: "39084" },
+      { category: "EARTH / WEATHER", name: "SENTINEL-2B", id: "42063" },
+      { category: "EARTH / WEATHER", name: "SENTINEL-1A", id: "39634" },
+      { category: "EARTH / WEATHER", name: "SENTINEL-3A", id: "41335" },
+      { category: "SCIENCE / CUBESAT", name: "PRATHAM", id: "41783" },
+      { category: "EARTH / WEATHER", name: "GOES 16", id: "41866" },
+      { category: "EARTH / WEATHER", name: "GOES 17", id: "43226" },
+      { category: "EARTH / WEATHER", name: "SENTINEL-3B", id: "43437" },
+      { category: "NAVIGATION GPS", name: "GALILEO215 [GAL]", id: "43055" },
+      { category: "NAVIGATION GPS", name: "GALILEO222 [GAL]", id: "43565" },
+      { category: "SCIENCE / CUBESAT", name: "JY1SAT (JO-97)", id: "43803" },
+      { category: "EARTH / WEATHER", name: "PRISMA", id: "44072" },
+      { category: "EARTH / WEATHER", name: "METOP-C", id: "43689" },
+      { category: "NAVIGATION GPS", name: "BEIDOU-3 M23", id: "44543" },
+      { category: "EARTH / WEATHER", name: "METEOR-M2 2", id: "44387" },
+      { category: "SCIENCE / CUBESAT", name: "LUCKY-7", id: "44406" },
+      { category: "STARLINK / COMMS", name: "STARLINK-1008", id: "44714" },
+      { category: "STARLINK / COMMS", name: "STARLINK-1009", id: "44715" },
+      { category: "STARLINK / COMMS", name: "STARLINK-1010", id: "44716" },
+      { category: "STARLINK / COMMS", name: "STARLINK-1011", id: "44717" },
+      { category: "STARLINK / COMMS", name: "STARLINK-1012", id: "44718" },
+      { category: "STARLINK / COMMS", name: "STARLINK-1132", id: "45044" },
+      { category: "EARTH / WEATHER", name: "CARTOSAT-3", id: "44804" },
+      { category: "STARLINK / COMMS", name: "STARLINK-1211", id: "45208" },
+      { category: "STARLINK / COMMS", name: "STARLINK-1329", id: "45531" },
+      { category: "STARLINK / COMMS", name: "STARLINK-1279", id: "45360" },
+      { category: "STARLINK / COMMS", name: "STARLINK-1461", id: "45730" },
+      { category: "NAVIGATION GPS", name: "GPS BIII-3 (PRN 23)", id: "45854" },
+      { category: "STARLINK / COMMS", name: "MEV-2", id: "46113" },
+      { category: "STARLINK / COMMS", name: "KOREASAT 116", id: "45920" },
+      { category: "EARTH / WEATHER", name: "SAOCOM 1B", id: "46265" },
+      { category: "SCIENCE / CUBESAT", name: "SALSAT", id: "46495" },
+      { category: "NAVIGATION GPS", name: "GPS BIII-4 (PRN 14)", id: "46826" },
+      { category: "EARTH / WEATHER", name: "SENTINEL6A [EUM]", id: "46984" },
+      { category: "STARLINK / COMMS", name: "CMS-01", id: "47256" },
+      { category: "STARLINK / COMMS", name: "STARLINK-1777", id: "47122" },
+      { category: "STARLINK / COMMS", name: "STARLINK-2104", id: "47384" },
+      { category: "EARTH / WEATHER", name: "FLOCK 4S-24", id: "47539" },
+      { category: "STARLINK / COMMS", name: "STARLINK-2257", id: "47787" },
+      { category: "STARLINK / COMMS", name: "STARLINK-2054", id: "47664" },
+      { category: "NAVIGATION GPS", name: "GPS BIII-5 (PRN 11)", id: "48859" },
+      { category: "SCIENCE / CUBESAT", name: "CS1", id: "49261" },
+      { category: "SPACE STATION", name: "ISS (NAUKA)", id: "49044" },
+      { category: "STARLINK / COMMS", name: "STARLINK-3122", id: "49445" },
+      { category: "STARLINK / COMMS", name: "TIANLIAN 2-02", id: "50005" },
+      { category: "EARTH / WEATHER", name: "FLOCK 4X-34", id: "51042" },
+      { category: "EARTH / WEATHER", name: "GOES 18", id: "51850" },
+      { category: "SCIENCE / CUBESAT", name: "KSF2-D", id: "52190" },
+      { category: "RECON / RADAR", name: "HAWK-5C", id: "52754" },
+      { category: "SCIENCE / CUBESAT", name: "GREENCUBE", id: "53106" },
+      { category: "EARTH / WEATHER", name: "NOAA 21 (JPSS-2)", id: "54234" },
+      { category: "SCIENCE / CUBESAT", name: "SKYKRAFT-1D", id: "55052" },
+      { category: "EARTH / WEATHER", name: "SWOT [CNE]", id: "54754" },
+      { category: "EARTH / WEATHER", name: "NUSAT-36 (ANNIE CANNON)", id: "56190" },
+      { category: "EARTH / WEATHER", name: "CAPELLA-10-WHITNEY", id: "55909" },
+      { category: "STARLINK / COMMS", name: "STARLINK-6325", id: "56789" }
     ];
 
     function renderDirectory(searchQuery = "") {
@@ -1492,7 +1541,7 @@
     }
 
     /* Footer Typewriter */
-    const footerPhrase = "Powered By Dark  Empire Tech";
+    const footerPhrase = "Powered By Dark Empire Tech";
     const footerBox = document.getElementById("letterByLetterFooter");
     function runFooterLetterAnimation() {
       footerBox.innerHTML = "";
@@ -1723,7 +1772,7 @@
             `-----------------------------------------------\n` +
             `${satData.tle_line_1}\n${satData.tle_line_2}\n` +
             `===============================================\n` +
-            `POWERED BY DARK     EMPIRE TECH\n`;
+            `POWERED BY DARK EMPIRE TECH\n`;
         };
 
         updateTelemetry();
